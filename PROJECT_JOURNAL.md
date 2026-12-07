@@ -161,15 +161,41 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** The email lookup use case now has a service boundary and a published checkpoint.
 
+### 25. Selected password hashing and added its library
+
+**Decision:** Use Spring Security's `PasswordEncoder` API for adaptive password hashing. Add only `spring-security-crypto`; defer the full web-security stack until authentication and authorization are in scope.
+
+**What happened:** Added the crypto dependency to `pom.xml` and confirmed Maven resolves `org.springframework.security:spring-security-crypto:7.1.2`.
+
+**Why:** Password storage must use a deliberately slow one-way password hash; the API layer must never store or return a raw password.
+
+### 26. Configured a password encoder
+
+**What happened:** Added `IdentityConfiguration` with a Spring `PasswordEncoder` bean backed by `BCryptPasswordEncoder`. Corrected the factory method declaration and BCrypt import, then ran Maven compile successfully.
+
+**Why:** The service can depend on the `PasswordEncoder` abstraction; Spring supplies the BCrypt implementation, keeping hashing policy out of business logic.
+
+### 27. Injected and verified the password encoder
+
+**What happened:** Added `PasswordEncoder` as a constructor-injected dependency in `UserService`. Restarted BloodFlow; Spring found the repository, connected to PostgreSQL, and started successfully on port 8081.
+
+**Why:** Dependency injection supplies the hashing tool without the service constructing a cryptography implementation itself.
+
+### 28. Added password-hashed account creation
+
+**What happened:** Added `UserService.register(...)`. It checks whether the email is already in use, encodes the submitted password through `PasswordEncoder`, constructs a `User` with the encoded hash, and saves it through the repository. Ran `mvnw.cmd clean compile`; Maven rebuilt all six main Java files and reported `BUILD SUCCESS`.
+
+**Why:** The service owns the account-creation use case and ensures the raw password is not passed to persistence. The unique database constraint remains the final guard against concurrent duplicate-email registrations.
+
 ## Current step
 
-### 25. Design safe account creation
+### 29. Design the registration API contract
 
 **Status:** Next.
 
-**Next:** Decide how registration should validate email/name/phone and hash passwords before adding an API endpoint. Passwords must never be stored or returned as plain text; the account service should encode the password before persisting it.
+**Next:** Decide the registration request fields, validation rules, and response fields before adding a controller. The response must not expose `passwordHash`; duplicate email should map to a conflict response rather than leaking database details.
 
-**Why:** Registration accepts credentials and creates identity data, so validation and password storage behavior must be settled before exposing the operation over HTTP.
+**Why:** A DTO defines the public HTTP contract and keeps internal persistence fields such as `passwordHash` out of API responses.
 
 ## Current project state
 
@@ -177,5 +203,6 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - The app starts locally on port 8081 and connects to database `bloodflow`.
 - Flyway version 1 is applied; `users` and `flyway_schema_history` were verified in PostgreSQL.
 - The actual database password is held in the local STS launch configuration and must not be committed.
-- Latest Git checkpoint: commit `c19e1cf` (`Add identity service`) is pushed to `origin/main`.
+- Latest Git checkpoint: commit `ebde34e` (`Record identity service milestone`) is pushed to `origin/main`.
+- The crypto dependency, `IdentityConfiguration`, encoder injection, and registration service method are pending, uncommitted changes.
 - Local `main` tracks `origin/main`.
