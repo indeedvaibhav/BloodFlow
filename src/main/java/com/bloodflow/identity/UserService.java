@@ -27,4 +27,14 @@ public class UserService {
 		return userRepository.save(user);
 	}
 
+	public User authenticate(String email, String rawPassword) {
+	    User user = userRepository.findByEmail(email)
+	            .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+	    if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+	        throw new InvalidCredentialsException("Invalid email or password");
+	    }
+
+	    return user;
+	}
 }

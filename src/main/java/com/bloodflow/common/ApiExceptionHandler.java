@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Map;
 
 import com.bloodflow.identity.DuplicateEmailException;
+import com.bloodflow.identity.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -13,11 +14,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<Map<String,Object>> handleValidation(
-			MethodArgumentNotValidException exception){
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidation(
+            MethodArgumentNotValidException exception) {
 
-		String message = exception.getBindingResult()
+        String message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .findFirst()
@@ -30,23 +31,35 @@ public class ApiExceptionHandler {
                 "error", "Bad Request",
                 "message", message
         );
+
         return ResponseEntity.badRequest().body(body);
-	}
+    }
 
-	@ExceptionHandler(DuplicateEmailException.class)
-	public ResponseEntity<Map<String, Object>> handleDuplicateEmail(
-	        DuplicateEmailException exception) {
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateEmail(
+            DuplicateEmailException exception) {
 
-	    Map<String, Object> body = Map.of(
-	            "timestamp", Instant.now(),
-	            "status", HttpStatus.CONFLICT.value(),
-	            "error", "Conflict",
-	            "message", exception.getMessage()
-	    );
+        Map<String, Object> body = Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.CONFLICT.value(),
+                "error", "Conflict",
+                "message", exception.getMessage()
+        );
 
-	    return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
-	}
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidCredentials(
+            InvalidCredentialsException exception) {
 
+        Map<String, Object> body = Map.of(
+                "timestamp", Instant.now(),
+                "status", HttpStatus.UNAUTHORIZED.value(),
+                "error", "Unauthorized",
+                "message", exception.getMessage()
+        );
 
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
 }
