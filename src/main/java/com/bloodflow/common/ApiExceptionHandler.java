@@ -3,6 +3,7 @@ package com.bloodflow.common;
 import java.time.Instant;
 import java.util.Map;
 
+import com.bloodflow.identity.DuplicateEmailException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,6 +31,20 @@ public class ApiExceptionHandler {
                 "message", message
         );
         return ResponseEntity.badRequest().body(body);
+	}
+
+	@ExceptionHandler(DuplicateEmailException.class)
+	public ResponseEntity<Map<String, Object>> handleDuplicateEmail(
+	        DuplicateEmailException exception) {
+
+	    Map<String, Object> body = Map.of(
+	            "timestamp", Instant.now(),
+	            "status", HttpStatus.CONFLICT.value(),
+	            "error", "Conflict",
+	            "message", exception.getMessage()
+	    );
+
+	    return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
 	}
 
 
