@@ -7,5 +7,7 @@ public record LoginResponse(
         String name,
         String email,
         String phone,
-        Instant createdAt
+        Instant createdAt,
+        String accessToken,
+        long expiresIn
 ) {}
