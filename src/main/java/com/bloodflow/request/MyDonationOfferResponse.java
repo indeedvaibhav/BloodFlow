@@ -15,6 +15,7 @@ public record MyDonationOfferResponse(
         String state,
         RequestUrgency urgency,
         LocalDate neededBy,
+        DonationOfferStatus offerStatus,
         BloodRequestStatus requestStatus,
         Instant offeredAt) {
 }

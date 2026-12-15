@@ -5,6 +5,8 @@ import java.time.Instant;
 import com.bloodflow.identity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -30,6 +32,10 @@ public class DonationOffer {
     @JoinColumn(name = "donor_user_id", nullable = false)
     private User donor;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
+    private DonationOfferStatus status;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -39,6 +45,7 @@ public class DonationOffer {
     public DonationOffer(BloodRequest bloodRequest, User donor) {
         this.bloodRequest = bloodRequest;
         this.donor = donor;
+        this.status = DonationOfferStatus.PENDING;
     }
 
     @PrePersist
@@ -60,7 +67,23 @@ public class DonationOffer {
         return donor;
     }
 
+    public DonationOfferStatus getStatus() {
+        return status;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public void accept() {
+        this.status = DonationOfferStatus.ACCEPTED;
+    }
+
+    public void decline() {
+        this.status = DonationOfferStatus.DECLINED;
+    }
+
+    public void cancel() {
+        this.status = DonationOfferStatus.CANCELLED;
     }
 }

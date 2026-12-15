@@ -17,12 +17,15 @@ import com.bloodflow.identity.UserService;
 public class BloodRequestService {
 
     private final BloodRequestRepository bloodRequestRepository;
+    private final DonationOfferRepository donationOfferRepository;
     private final UserService userService;
 
     public BloodRequestService(
             BloodRequestRepository bloodRequestRepository,
+            DonationOfferRepository donationOfferRepository,
             UserService userService) {
         this.bloodRequestRepository = bloodRequestRepository;
+        this.donationOfferRepository = donationOfferRepository;
         this.userService = userService;
     }
 
@@ -81,7 +84,7 @@ public class BloodRequestService {
                         HttpStatus.UNAUTHORIZED,
                         "User no longer exists"));
 
-        BloodRequest request = bloodRequestRepository.findById(requestId)
+        BloodRequest request = bloodRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Request not found"));
@@ -92,13 +95,21 @@ public class BloodRequestService {
                     "You can only cancel your own requests");
         }
 
-        if (request.getStatus() != BloodRequestStatus.OPEN) {
+        if (request.getStatus() != BloodRequestStatus.OPEN
+                && request.getStatus() != BloodRequestStatus.MATCHED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Only open requests can be cancelled");
+                    "Only open or matched requests can be cancelled");
         }
 
         request.cancel();
+        List<DonationOffer> offers =
+                donationOfferRepository.findByBloodRequestIdOrderByCreatedAtAsc(requestId);
+        offers.stream()
+                .filter(offer -> offer.getStatus() == DonationOfferStatus.PENDING
+                        || offer.getStatus() == DonationOfferStatus.ACCEPTED)
+                .forEach(DonationOffer::cancel);
+        donationOfferRepository.saveAll(offers);
         return BloodRequestResponse.from(
                 bloodRequestRepository.save(request));
     }
@@ -108,7 +119,7 @@ public class BloodRequestService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "User no longer exists"));
 
-        BloodRequest request = bloodRequestRepository.findById(requestId)
+        BloodRequest request = bloodRequestRepository.findByIdForUpdate(requestId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Request not found"));
 
@@ -117,12 +128,19 @@ public class BloodRequestService {
                     HttpStatus.FORBIDDEN, "You can only update your own requests");
         }
 
-        if (request.getStatus() != BloodRequestStatus.OPEN) {
+        if (request.getStatus() != BloodRequestStatus.OPEN
+                && request.getStatus() != BloodRequestStatus.MATCHED) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Only open requests can be fulfilled");
+                    HttpStatus.CONFLICT, "Only open or matched requests can be fulfilled");
         }
 
         request.markFulfilled();
+        List<DonationOffer> offers =
+                donationOfferRepository.findByBloodRequestIdOrderByCreatedAtAsc(requestId);
+        offers.stream()
+                .filter(offer -> offer.getStatus() == DonationOfferStatus.PENDING)
+                .forEach(DonationOffer::decline);
+        donationOfferRepository.saveAll(offers);
         return BloodRequestResponse.from(bloodRequestRepository.save(request));
     }
 }

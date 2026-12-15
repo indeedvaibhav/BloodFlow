@@ -46,7 +46,7 @@ public class DonationOfferService {
                     "Your donor profile is currently unavailable");
         }
 
-        BloodRequest request = findRequest(requestId);
+        BloodRequest request = findRequestForUpdate(requestId);
         if (request.getStatus() != BloodRequestStatus.OPEN) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Only open requests can receive offers");
@@ -68,6 +68,55 @@ public class DonationOfferService {
 
         DonationOffer offer = offerRepository.save(new DonationOffer(request, donor));
         return toResponse(offer, profile);
+    }
+
+    @Transactional
+    public DonationOfferResponse accept(
+            String email,
+            Long requestId,
+            Long offerId) {
+        User requester = findUser(email);
+        BloodRequest request = findRequestForUpdate(requestId);
+        if (!request.getRequester().getId().equals(requester.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Only the requester can accept an offer");
+        }
+        if (request.getStatus() != BloodRequestStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Only open requests can accept an offer");
+        }
+
+        List<DonationOffer> offers =
+                offerRepository.findByBloodRequestIdOrderByCreatedAtAsc(requestId);
+        DonationOffer selected = offers.stream()
+                .filter(offer -> offer.getId().equals(offerId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Offer not found for this request"));
+        if (selected.getStatus() != DonationOfferStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "This offer is no longer pending");
+        }
+
+        for (DonationOffer offer : offers) {
+            if (offer.getStatus() == DonationOfferStatus.PENDING) {
+                if (offer.getId().equals(selected.getId())) {
+                    offer.accept();
+                } else {
+                    offer.decline();
+                }
+            }
+        }
+
+        request.markMatched();
+        requestRepository.save(request);
+        offerRepository.saveAll(offers);
+
+        DonorProfile profile = donorProfileRepository.findByUserId(
+                        selected.getDonor().getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Donor profile no longer exists"));
+        return toResponse(selected, profile);
     }
 
     @Transactional(readOnly = true)
@@ -105,6 +154,7 @@ public class DonationOfferService {
                             request.getState(),
                             request.getUrgency(),
                             request.getNeededBy(),
+                            offer.getStatus(),
                             request.getStatus(),
                             offer.getCreatedAt());
                 })
@@ -123,6 +173,12 @@ public class DonationOfferService {
                         HttpStatus.NOT_FOUND, "Blood request not found"));
     }
 
+    private BloodRequest findRequestForUpdate(Long requestId) {
+        return requestRepository.findByIdForUpdate(requestId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Blood request not found"));
+    }
+
     private DonationOfferResponse toResponse(
             DonationOffer offer,
             DonorProfile profile) {
@@ -135,6 +191,7 @@ public class DonationOfferService {
                 profile.getBloodType(),
                 profile.getCity(),
                 profile.getState(),
+                offer.getStatus(),
                 offer.getCreatedAt());
     }
 

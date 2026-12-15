@@ -20,6 +20,7 @@ BloodFlow is a Spring Boot backend for coordinating blood donors and people who 
 - Blood request creation, personal request history, and paginated open-request search
 - Request cancellation and fulfillment by the request owner
 - Donor offers on open requests with ABO/Rh compatibility and availability checks
+- Request owners can accept one offer, matching the request and closing other pending offers
 - Request owners can view donors who offered, including their contact details
 - Consistent JSON error responses for validation, authentication, conflicts, and other HTTP errors
 
@@ -53,9 +54,10 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | POST | `/api/v1/requests` | Create a blood request |
 | GET | `/api/v1/requests/mine` | List the caller's requests |
 | GET | `/api/v1/requests/search` | Search open requests by blood type and location; supports page and size |
-| PATCH | `/api/v1/requests/{requestId}/cancel` | Cancel the caller's open request |
-| PATCH | `/api/v1/requests/{requestId}/fulfill` | Mark the caller's open request fulfilled |
+| PATCH | `/api/v1/requests/{requestId}/cancel` | Cancel the caller's open or matched request |
+| PATCH | `/api/v1/requests/{requestId}/fulfill` | Mark the caller's open or matched request fulfilled |
 | POST | `/api/v1/requests/{requestId}/offers` | Offer to donate to a compatible open request |
 | GET | `/api/v1/requests/{requestId}/offers` | Let the request owner view donor offers |
+| PATCH | `/api/v1/requests/{requestId}/offers/{offerId}/accept` | Accept one donor offer and match the request |
 
-Database migrations are in `src/main/resources/db/migration`. Current migrations create users, donor profiles, blood requests, and donor offers (V1 through V4).
+Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V5 create users, donor profiles, blood requests, donor offers, and matching statuses.

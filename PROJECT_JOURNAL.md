@@ -231,12 +231,18 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Authorization, not-found, and state-conflict errors from the donor and request services should be as clear and consistent as validation errors.
 
+### 36. Added requester offer selection
+
+**What happened:** Added V5 to persist offer states and the request `MATCHED` state. The request owner can accept one pending donor offer; the request is locked during state transitions, the chosen offer becomes accepted, other pending offers are declined, and later request cancellation or fulfillment updates remaining offers consistently. Existing cancel and fulfill operations now support matched requests. Maven compiled all 43 main Java sources successfully.
+
+**Why:** The requester can select one donor and prevent new offers from competing with an active match.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
 - Stack: Java 21, Spring Boot 4.1.2, PostgreSQL, Spring Data JPA, Flyway, and JWT bearer authentication.
 - Local API port: `8081`; database: `bloodflow`.
-- Migrations V1 through V4 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 still needs to be applied by restarting the app and confirming Flyway startup.
+- Migrations V1 through V5 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 and V5 still need to be applied by restarting the app and confirming Flyway startup.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
-- The offer flow and donor history are committed locally. Compatible donor search, pagination hardening, and consistent HTTP error mapping are in the current uncommitted work. Runtime verification still needs a second account with an available, compatible donor profile.
+- The offer flow and donor history are committed locally. Compatible donor search, pagination hardening, consistent HTTP error mapping, and offer selection are in the current uncommitted work. Runtime verification still needs a second account with an available, compatible donor profile.
 - Next: start the app to apply V4, verify an offer can be submitted and viewed by its request owner, then publish the local commits.
