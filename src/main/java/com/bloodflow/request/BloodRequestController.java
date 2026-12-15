@@ -76,4 +76,11 @@ public class BloodRequestController {
             @PathVariable Long requestId) {
         return bloodRequestService.cancel(jwt.getSubject(), requestId);
     }
+    
+    @PatchMapping("/{requestId}/fulfill")
+    public BloodRequestResponse fulfill(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long requestId) {
+        return bloodRequestService.fulfill(jwt.getSubject(), requestId);
+    }
 }

@@ -102,4 +102,27 @@ public class BloodRequestService {
         return BloodRequestResponse.from(
                 bloodRequestRepository.save(request));
     }
+    @Transactional
+    public BloodRequestResponse fulfill(String email, Long requestId) {
+        User user = userService.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "User no longer exists"));
+
+        BloodRequest request = bloodRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Request not found"));
+
+        if (!request.getRequester().getId().equals(user.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You can only update your own requests");
+        }
+
+        if (request.getStatus() != BloodRequestStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Only open requests can be fulfilled");
+        }
+
+        request.markFulfilled();
+        return BloodRequestResponse.from(bloodRequestRepository.save(request));
+    }
 }

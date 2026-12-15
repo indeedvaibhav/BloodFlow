@@ -115,4 +115,7 @@ public class BloodRequest {
     public void cancel() {
         this.status = BloodRequestStatus.CANCELLED;
     }
+    public void markFulfilled() {
+        this.status = BloodRequestStatus.FULFILLED;
+    }
 }
