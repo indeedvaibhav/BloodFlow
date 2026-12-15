@@ -71,6 +71,15 @@ Run the focused blood compatibility regression test with:
 .\mvnw.cmd -Dtest=BloodTypeCompatibilityTest test
 ```
 
+Run the full test suite with:
+
+```powershell
+.\mvnw.cmd test
+```
+
+The Spring application context test runs when `BLOODFLOW_DB_PASSWORD` is set;
+otherwise Maven skips that database-dependent check and runs the unit tests.
+
 To exercise the complete donor-offer and requester-acceptance flow against a
 running local API, use two separate test accounts and an open test request:
 

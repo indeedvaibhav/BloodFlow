@@ -273,6 +273,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** The two-account workflow needs an end-to-end check that can be run safely against a disposable request without embedding credentials or creating sample data in the application.
 
+### 43. Made the full test suite work without local database credentials
+
+**What happened:** The generated Spring context test failed in a clean environment because it tried to migrate a local PostgreSQL database and the Maven process did not have that database password. The test now runs only when `BLOODFLOW_DB_PASSWORD` is available. `mvnw.cmd test` now succeeds: the database context test is skipped and the compatibility unit test passes. README documents both test commands and the condition.
+
+**Why:** A developer's local database credentials should not be required just to run the default unit test suite.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
