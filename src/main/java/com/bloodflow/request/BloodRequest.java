@@ -19,6 +19,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+import com.bloodflow.request.BloodRequestStatus;
 @Entity
 @Table(name = "blood_requests")
 public class BloodRequest {
@@ -111,4 +112,7 @@ public class BloodRequest {
     public BloodRequestStatus getStatus() { return status; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public void cancel() {
+        this.status = BloodRequestStatus.CANCELLED;
+    }
 }

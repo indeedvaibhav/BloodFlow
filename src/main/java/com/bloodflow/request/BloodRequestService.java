@@ -2,16 +2,17 @@ package com.bloodflow.request;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.bloodflow.donor.BloodType;
 import com.bloodflow.identity.User;
 import com.bloodflow.identity.UserService;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import com.bloodflow.donor.BloodType;
 @Service
 public class BloodRequestService {
 
@@ -28,7 +29,6 @@ public class BloodRequestService {
     public BloodRequest create(
             String email,
             CreateBloodRequestRequest request) {
-
         User requester = userService.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
@@ -57,12 +57,12 @@ public class BloodRequestService {
         return bloodRequestRepository
                 .findByRequesterIdOrderByCreatedAtDesc(requester.getId());
     }
+
     public Page<BloodRequestResponse> searchOpen(
             BloodType bloodType,
             String city,
             String state,
             Pageable pageable) {
-
         return bloodRequestRepository
                 .findByStatusAndBloodTypeAndCityIgnoreCaseAndStateIgnoreCase(
                         BloodRequestStatus.OPEN,
@@ -72,5 +72,34 @@ public class BloodRequestService {
                         pageable
                 )
                 .map(BloodRequestResponse::from);
+    }
+
+    @Transactional
+    public BloodRequestResponse cancel(String email, Long requestId) {
+        User user = userService.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "User no longer exists"));
+
+        BloodRequest request = bloodRequestRepository.findById(requestId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Request not found"));
+
+        if (!request.getRequester().getId().equals(user.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only cancel your own requests");
+        }
+
+        if (request.getStatus() != BloodRequestStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only open requests can be cancelled");
+        }
+
+        request.cancel();
+        return BloodRequestResponse.from(
+                bloodRequestRepository.save(request));
     }
 }
