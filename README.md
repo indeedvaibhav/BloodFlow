@@ -70,3 +70,17 @@ Run the focused blood compatibility regression test with:
 ```powershell
 .\mvnw.cmd -Dtest=BloodTypeCompatibilityTest test
 ```
+
+To exercise the complete donor-offer and requester-acceptance flow against a
+running local API, use two separate test accounts and an open test request:
+
+```powershell
+.\scripts\smoke-test-offer-flow.ps1 `
+  -RequesterEmail "requester@example.com" `
+  -DonorEmail "donor@example.com" `
+  -RequestId 123
+```
+
+The script prompts for both passwords without saving them. It creates or reopens
+the donor's offer and accepts it, which changes the request to `MATCHED`; use a
+disposable request and test accounts.

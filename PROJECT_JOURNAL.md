@@ -267,6 +267,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Email addresses should identify one account consistently regardless of capitalization or accidental surrounding spaces.
 
+### 42. Added a reusable offer-flow smoke check
+
+**What happened:** Added `scripts/smoke-test-offer-flow.ps1` to authenticate separate requester and donor accounts, submit an offer, accept it, and verify the matched/accepted statuses and requester contact visibility in the accepted donor's history. Documented how to run it with disposable test data. The script was syntax-checked; it is not run automatically because it changes request state.
+
+**Why:** The two-account workflow needs an end-to-end check that can be run safely against a disposable request without embedding credentials or creating sample data in the application.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -275,9 +281,7 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Migrations V1 through V5 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, contact visibility, offer withdrawal, and documentation are committed and pushed to `origin/main`.
-- The focused compatibility regression test is passing and pending its commit.
-- Malformed-input JSON handling is the latest change and needs a compile and live API check.
-- Email normalization is pending compile and live login verification.
+- Git branch `main` is clean and synced with `origin/main` before the smoke-check addition.
+- The focused compatibility regression test passed, and malformed-input JSON handling and email normalization were verified against the local API.
 - V4/V5 offer queries work against the local app, confirming the offer table and status column are available.
-- Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
-- Next: commit and publish the compatibility test, then exercise offer submission, requester selection, and donor-side status/contact visibility with two local accounts.
+- The complete two-account offer flow can be verified with the new script using a disposable open request, separate accounts, and an available compatible donor profile.
