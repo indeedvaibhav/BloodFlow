@@ -225,6 +225,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Search results should include donors who can safely donate to the recipient, and one shared rule prevents search and offer checks from disagreeing.
 
+### 35. Standardized HTTP error responses
+
+**What happened:** Added a JSON exception handler for `ResponseStatusException`, preserving its HTTP status and message in the API's timestamp/status/error/message response format.
+
+**Why:** Authorization, not-found, and state-conflict errors from the donor and request services should be as clear and consistent as validation errors.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -232,5 +238,5 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Local API port: `8081`; database: `bloodflow`.
 - Migrations V1 through V4 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 still needs to be applied by restarting the app and confirming Flyway startup.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
-- The offer flow and donor history are committed locally. Compatible donor search and pagination hardening are compiled but not yet committed. Runtime verification still needs a second account with an available, compatible donor profile.
+- The offer flow and donor history are committed locally. Compatible donor search, pagination hardening, and consistent HTTP error mapping are in the current uncommitted work. Runtime verification still needs a second account with an available, compatible donor profile.
 - Next: start the app to apply V4, verify an offer can be submitted and viewed by its request owner, then publish the local commits.

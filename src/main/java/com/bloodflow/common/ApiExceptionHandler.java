@@ -6,8 +6,10 @@ import java.util.Map;
 import com.bloodflow.identity.DuplicateEmailException;
 import com.bloodflow.identity.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -61,5 +63,23 @@ public class ApiExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(
+            ResponseStatusException exception) {
+        HttpStatusCode status = exception.getStatusCode();
+        HttpStatus knownStatus = HttpStatus.resolve(status.value());
+        String error = knownStatus == null ? "Request failed" : knownStatus.getReasonPhrase();
+        String message = exception.getReason() == null ? error : exception.getReason();
+
+        Map<String, Object> body = Map.of(
+                "timestamp", Instant.now(),
+                "status", status.value(),
+                "error", error,
+                "message", message
+        );
+
+        return ResponseEntity.status(status).body(body);
     }
 }
