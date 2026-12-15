@@ -62,3 +62,11 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | PATCH | `/api/v1/requests/{requestId}/offers/{offerId}/accept` | Accept one donor offer and match the request |
 
 Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V5 create users, donor profiles, blood requests, donor offers, and matching statuses.
+
+## Verification
+
+Run the focused blood compatibility regression test with:
+
+```powershell
+.\mvnw.cmd -Dtest=BloodTypeCompatibilityTest test
+```

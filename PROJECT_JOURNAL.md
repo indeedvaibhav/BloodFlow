@@ -249,6 +249,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Donors need to update their availability without leaving stale pending responses on an open request.
 
+### 39. Added blood compatibility regression coverage
+
+**What happened:** Added a JUnit test that checks the complete eight-type ABO/Rh donor compatibility matrix. Ran `mvnw.cmd -Dtest=BloodTypeCompatibilityTest test`; the test passed with zero failures or errors. Documented the focused test command in the README.
+
+**Why:** The same compatibility rules govern donor search and offer submission, so a matrix regression test protects both flows from future mistakes.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -257,6 +263,7 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Migrations V1 through V5 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, contact visibility, offer withdrawal, and documentation are committed and pushed to `origin/main`.
+- The focused compatibility regression test is passing and pending its commit.
 - V4/V5 offer queries work against the local app, confirming the offer table and status column are available.
 - Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
-- Next: exercise offer submission, requester selection, and donor-side status/contact visibility with two local accounts.
+- Next: commit and publish the compatibility test, then exercise offer submission, requester selection, and donor-side status/contact visibility with two local accounts.
