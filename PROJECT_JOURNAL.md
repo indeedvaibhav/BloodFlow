@@ -261,6 +261,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Clients need one predictable response format for both bean validation failures and values Spring cannot convert.
 
+### 41. Normalized account email addresses
+
+**What happened:** Registration now trims and lowercases email addresses before storage. Login and token-subject lookups use case-insensitive repository matching, so casing differences no longer block account access. A live login using `TEST-USER@EXAMPLE.COM` successfully authenticated the existing lowercase account.
+
+**Why:** Email addresses should identify one account consistently regardless of capitalization or accidental surrounding spaces.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -271,6 +277,7 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, contact visibility, offer withdrawal, and documentation are committed and pushed to `origin/main`.
 - The focused compatibility regression test is passing and pending its commit.
 - Malformed-input JSON handling is the latest change and needs a compile and live API check.
+- Email normalization is pending compile and live login verification.
 - V4/V5 offer queries work against the local app, confirming the offer table and status column are available.
 - Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
 - Next: commit and publish the compatibility test, then exercise offer submission, requester selection, and donor-side status/contact visibility with two local accounts.

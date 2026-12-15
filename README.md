@@ -13,7 +13,7 @@ BloodFlow is a Spring Boot backend for coordinating blood donors and people who 
 
 ## Current features
 
-- Account registration and login with BCrypt password hashing
+- Account registration and login with normalized case-insensitive emails and BCrypt password hashing
 - 15-minute HS256 JWT access tokens
 - Donor profiles with blood type, location, availability, and last donation date
 - Paginated donor search by recipient blood type and location, returning available compatible donors
