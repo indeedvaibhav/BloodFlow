@@ -255,6 +255,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** The same compatibility rules govern donor search and offer submission, so a matrix regression test protects both flows from future mistakes.
 
+### 40. Normalized malformed-input errors
+
+**What happened:** Added structured 400 JSON responses for malformed request bodies and invalid query/path parameter types. Error messages identify the invalid parameter without echoing the submitted value. A live invalid blood-type search returned the expected JSON 400.
+
+**Why:** Clients need one predictable response format for both bean validation failures and values Spring cannot convert.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -264,6 +270,7 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, contact visibility, offer withdrawal, and documentation are committed and pushed to `origin/main`.
 - The focused compatibility regression test is passing and pending its commit.
+- Malformed-input JSON handling is the latest change and needs a compile and live API check.
 - V4/V5 offer queries work against the local app, confirming the offer table and status column are available.
 - Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
 - Next: commit and publish the compatibility test, then exercise offer submission, requester selection, and donor-side status/contact visibility with two local accounts.

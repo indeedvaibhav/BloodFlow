@@ -22,7 +22,7 @@ BloodFlow is a Spring Boot backend for coordinating blood donors and people who 
 - Donor offers on open requests with ABO/Rh compatibility and availability checks
 - Request owners can accept one offer, matching the request and closing other pending offers
 - Request owners can view responding donors' contact details; only the selected donor sees the requester's contact details
-- Consistent JSON error responses for validation, authentication, conflicts, and other HTTP errors
+- Consistent JSON error responses for validation, malformed input, authentication, conflicts, and other HTTP errors
 
 ## Run locally
 
