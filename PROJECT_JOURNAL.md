@@ -285,12 +285,18 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Security rejects requests before MVC exception advice runs, so those failures also need explicit JSON handling for a consistent API response.
 
+### 45. Indexed case-insensitive donor and request searches
+
+**What happened:** Added V6 expression indexes on uppercase state and city values, alongside blood type and the existing availability/open-request filters. The request-search index also supports newest-first ordering. The indexes match Spring Data's case-insensitive equality queries without editing previously applied migrations. Maven tests and compile passed; the local database migration was not run because the Maven environment does not have valid local PostgreSQL credentials.
+
+**Why:** Existing raw-column indexes could only partially help the case-insensitive location filters. These indexes let PostgreSQL use all search predicates as the data grows.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
 - Stack: Java 21, Spring Boot 4.1.2, PostgreSQL, Spring Data JPA, Flyway, and JWT bearer authentication.
 - Local API port: `8081`; database: `bloodflow`.
-- Migrations V1 through V5 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added.
+- Migrations V1 through V6 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added; V6 adds search indexes.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, contact visibility, offer withdrawal, and documentation are committed and pushed to `origin/main`.
 - Git branch `main` is clean and synced with `origin/main` before the smoke-check addition.

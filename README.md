@@ -62,7 +62,7 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | GET | `/api/v1/requests/{requestId}/offers` | Let the request owner view donor offers |
 | PATCH | `/api/v1/requests/{requestId}/offers/{offerId}/accept` | Accept one donor offer and match the request |
 
-Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V5 create users, donor profiles, blood requests, donor offers, and matching statuses.
+Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V6 create users, donor profiles, blood requests, donor offers, matching statuses, and case-insensitive search indexes.
 
 ## Verification
 
