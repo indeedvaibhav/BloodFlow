@@ -243,6 +243,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** The selected donor needs a direct way to coordinate, while unselected donors should not receive the requester's personal contact details.
 
+### 38. Let donors withdraw pending offers
+
+**What happened:** Added `PATCH /api/v1/donors/offers/{offerId}/cancel`. A donor can withdraw their own pending offer while the request is still open, and may offer again later if it remains open. Accepted offers cannot be withdrawn through this endpoint.
+
+**Why:** Donors need to update their availability without leaving stale pending responses on an open request.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -251,6 +257,6 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Migrations V1 through V5 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
 - The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, documentation, and offer history are committed and pushed to `origin/main`.
-- Requester contact visibility for accepted offers is the current change and needs compile verification and publication.
+- Donor withdrawal of pending offers is the current change and needs compile verification and publication.
 - Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
 - Next: compile and publish the contact visibility change; then exercise offer submission and acceptance with two local accounts.

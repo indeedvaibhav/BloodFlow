@@ -50,6 +50,7 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | PUT | `/api/v1/donors/profile` | Update the caller's donor profile |
 | PUT | `/api/v1/donors/profile/last-donation` | Update the last donation date |
 | GET | `/api/v1/donors/offers/mine` | List requests the caller has offered to |
+| PATCH | `/api/v1/donors/offers/{offerId}/cancel` | Withdraw the caller's pending offer while its request remains open |
 | GET | `/api/v1/donors/search` | Search available donors by blood type and location; supports page and size |
 | POST | `/api/v1/requests` | Create a blood request |
 | GET | `/api/v1/requests/mine` | List the caller's requests |

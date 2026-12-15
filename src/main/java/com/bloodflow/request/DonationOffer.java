@@ -86,4 +86,8 @@ public class DonationOffer {
     public void cancel() {
         this.status = DonationOfferStatus.CANCELLED;
     }
+
+    public void reopen() {
+        this.status = DonationOfferStatus.PENDING;
+    }
 }

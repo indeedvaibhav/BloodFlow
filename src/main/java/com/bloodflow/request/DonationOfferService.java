@@ -61,9 +61,16 @@ public class DonationOfferService {
                     HttpStatus.CONFLICT,
                     "Your blood type is not compatible with this request");
         }
-        if (offerRepository.existsByBloodRequestIdAndDonorId(requestId, donor.getId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "You have already offered to this request");
+        var previousOffer = offerRepository.findByBloodRequestIdAndDonorId(
+                requestId, donor.getId());
+        if (previousOffer.isPresent()) {
+            DonationOffer existing = previousOffer.get();
+            if (existing.getStatus() != DonationOfferStatus.CANCELLED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "You have already offered to this request");
+            }
+            existing.reopen();
+            return toResponse(offerRepository.save(existing), profile);
         }
 
         DonationOffer offer = offerRepository.save(new DonationOffer(request, donor));
@@ -142,27 +149,35 @@ public class DonationOfferService {
         User donor = findUser(email);
         return offerRepository.findByDonorIdOrderByCreatedAtDesc(donor.getId())
                 .stream()
-                .map(offer -> {
-                    BloodRequest request = offer.getBloodRequest();
-                    User requester = request.getRequester();
-                    boolean accepted = offer.getStatus() == DonationOfferStatus.ACCEPTED;
-                    return new MyDonationOfferResponse(
-                            offer.getId(),
-                            request.getId(),
-                            accepted ? requester.getName() : null,
-                            accepted ? requester.getPhone() : null,
-                            request.getBloodType(),
-                            request.getUnitsNeeded(),
-                            request.getHospitalName(),
-                            request.getCity(),
-                            request.getState(),
-                            request.getUrgency(),
-                            request.getNeededBy(),
-                            offer.getStatus(),
-                            request.getStatus(),
-                            offer.getCreatedAt());
-                })
+                .map(this::toMyResponse)
                 .toList();
+    }
+
+    @Transactional
+    public MyDonationOfferResponse cancelMine(String email, Long offerId) {
+        User donor = findUser(email);
+        DonationOffer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Donation offer not found"));
+        if (!offer.getDonor().getId().equals(donor.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You can only withdraw your own offers");
+        }
+
+        BloodRequest request = findRequestForUpdate(
+                offer.getBloodRequest().getId());
+        if (request.getStatus() != BloodRequestStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Offers can only be withdrawn while the request is open");
+        }
+        if (offer.getStatus() != DonationOfferStatus.PENDING) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Only pending offers can be withdrawn");
+        }
+
+        offer.cancel();
+        offerRepository.save(offer);
+        return toMyResponse(offer);
     }
 
     private User findUser(String email) {
@@ -196,6 +211,27 @@ public class DonationOfferService {
                 profile.getCity(),
                 profile.getState(),
                 offer.getStatus(),
+                offer.getCreatedAt());
+    }
+
+    private MyDonationOfferResponse toMyResponse(DonationOffer offer) {
+        BloodRequest request = offer.getBloodRequest();
+        User requester = request.getRequester();
+        boolean accepted = offer.getStatus() == DonationOfferStatus.ACCEPTED;
+        return new MyDonationOfferResponse(
+                offer.getId(),
+                request.getId(),
+                accepted ? requester.getName() : null,
+                accepted ? requester.getPhone() : null,
+                request.getBloodType(),
+                request.getUnitsNeeded(),
+                request.getHospitalName(),
+                request.getCity(),
+                request.getState(),
+                request.getUrgency(),
+                request.getNeededBy(),
+                offer.getStatus(),
+                request.getStatus(),
                 offer.getCreatedAt());
     }
 
