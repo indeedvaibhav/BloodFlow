@@ -3,6 +3,8 @@ package com.bloodflow.donor;
 import java.util.Optional;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface DonorProfileRepository
         extends JpaRepository<DonorProfile, Long> {
@@ -10,9 +12,10 @@ public interface DonorProfileRepository
     Optional<DonorProfile> findByUserId(Long userId);
     Optional<DonorProfile> findByUserEmail(String email);
 
-    List<DonorProfile> findByBloodTypeAndCityIgnoreCaseAndStateIgnoreCaseAndAvailableTrue(
+    Page<DonorProfile> findByBloodTypeAndCityIgnoreCaseAndStateIgnoreCaseAndAvailableTrue(
             BloodType bloodType,
             String city,
-            String state
+            String state,
+            Pageable pageable
     );
 }

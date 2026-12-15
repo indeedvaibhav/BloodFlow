@@ -9,6 +9,9 @@ import com.bloodflow.identity.InvalidCredentialsException;
 import com.bloodflow.identity.User;
 import com.bloodflow.identity.UserService;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 @Service
 public class DonorProfileService {
 
@@ -71,12 +74,13 @@ public class DonorProfileService {
         return donorProfileRepository.save(profile);
     }
 
-    public java.util.List<DonorProfile> search(DonorSearchRequest request) {
+    public Page<DonorProfile> search(DonorSearchRequest request,Pageable pageable) {
         return donorProfileRepository
                 .findByBloodTypeAndCityIgnoreCaseAndStateIgnoreCaseAndAvailableTrue(
                         request.bloodType(),
                         request.city(),
-                        request.state()
+                        request.state(),
+                        pageable
                 );
     }
 }

@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/api/v1/donors")
@@ -42,22 +47,34 @@ public class DonorProfileController {
         );
     }
 
-    @GetMapping("/profile")
-    public DonorProfileResponse getMyProfile(
-        @AuthenticationPrincipal Jwt jwt) {
-        DonorProfile profile =
-        donorProfileService.findByUserEmail(jwt.getSubject());
+    @GetMapping("/search")
+    public Page<DonorProfileResponse> search(
+            @RequestParam BloodType bloodType,
+            @RequestParam String city,
+            @RequestParam String state,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
 
-        return new DonorProfileResponse(
-        profile.getId(),
-        profile.getBloodType(),
-        profile.getCity(),
-        profile.getState(),
-        profile.getLastDonationDate(),
-        profile.isAvailable(),
-        profile.getCreatedAt(),
-        profile.getUpdatedAt()
+        PageRequest pageable = PageRequest.of(
+                page,
+                Math.min(size, 100),
+                Sort.by("city").ascending()
         );
+
+        return donorProfileService.search(
+                        new DonorSearchRequest(bloodType, city, state),
+                        pageable
+                )
+                .map(profile -> new DonorProfileResponse(
+                        profile.getId(),
+                        profile.getBloodType(),
+                        profile.getCity(),
+                        profile.getState(),
+                        profile.getLastDonationDate(),
+                        profile.isAvailable(),
+                        profile.getCreatedAt(),
+                        profile.getUpdatedAt()
+                ));
     }
     @PutMapping("/profile")
     public DonorProfileResponse updateMyProfile(
@@ -100,22 +117,5 @@ public class DonorProfileController {
         );
     }
 
-    @PostMapping("/search")
-    public java.util.List<DonorProfileResponse> search(
-            @Valid @RequestBody DonorSearchRequest request) {
 
-        return donorProfileService.search(request)
-                .stream()
-                .map(profile -> new DonorProfileResponse(
-                        profile.getId(),
-                        profile.getBloodType(),
-                        profile.getCity(),
-                        profile.getState(),
-                        profile.getLastDonationDate(),
-                        profile.isAvailable(),
-                        profile.getCreatedAt(),
-                        profile.getUpdatedAt()
-                ))
-                .toList();
-    }
 }
