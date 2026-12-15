@@ -9,4 +9,6 @@ public interface DonationOfferRepository extends JpaRepository<DonationOffer, Lo
     boolean existsByBloodRequestIdAndDonorId(Long bloodRequestId, Long donorId);
 
     List<DonationOffer> findByBloodRequestIdOrderByCreatedAtAsc(Long bloodRequestId);
+
+    List<DonationOffer> findByDonorIdOrderByCreatedAtDesc(Long donorId);
 }

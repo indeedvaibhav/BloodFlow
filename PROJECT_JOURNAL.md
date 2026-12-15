@@ -213,6 +213,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** Offers connect donor search and blood requests into a direct coordination flow.
 
+### 33. Added donor offer history
+
+**What happened:** Added `GET /api/v1/donors/offers/mine` so an authenticated donor can see requests they offered to and each request's current status. Added the route to the API overview and ran `mvnw.cmd clean compile`; Maven compiled all 41 main Java sources successfully.
+
+**Why:** Donors need to track their offers and know whether a request is still open, cancelled, or fulfilled.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
@@ -220,5 +226,5 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - Local API port: `8081`; database: `bloodflow`.
 - Migrations V1 through V4 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 still needs to be applied by restarting the app and confirming Flyway startup.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
-- The donor-offer change is committed locally. Runtime verification still needs a second account with an available, compatible donor profile.
+- The initial donor-offer flow is committed locally. Donor offer history is compiled but not yet committed. Runtime verification still needs a second account with an available, compatible donor profile.
 - Next: start the app to apply V4, verify an offer can be submitted and viewed by its request owner, then publish the local commits.

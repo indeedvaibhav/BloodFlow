@@ -87,6 +87,29 @@ public class DonationOfferService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<MyDonationOfferResponse> findMine(String email) {
+        User donor = findUser(email);
+        return offerRepository.findByDonorIdOrderByCreatedAtDesc(donor.getId())
+                .stream()
+                .map(offer -> {
+                    BloodRequest request = offer.getBloodRequest();
+                    return new MyDonationOfferResponse(
+                            offer.getId(),
+                            request.getId(),
+                            request.getBloodType(),
+                            request.getUnitsNeeded(),
+                            request.getHospitalName(),
+                            request.getCity(),
+                            request.getState(),
+                            request.getUrgency(),
+                            request.getNeededBy(),
+                            request.getStatus(),
+                            offer.getCreatedAt());
+                })
+                .toList();
+    }
+
     private User findUser(String email) {
         return userService.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
