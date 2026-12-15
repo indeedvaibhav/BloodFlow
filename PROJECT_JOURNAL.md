@@ -189,20 +189,36 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 ## Current step
 
-### 29. Design the registration API contract
+### 29. Completed account registration, login, and JWT authentication
 
-**Status:** Next.
+**What happened:** Added validated registration and login endpoints, BCrypt password hashing, consistent JSON error responses, 15-minute HS256 access tokens, and the protected `/api/v1/identity/me` endpoint. Registration, successful login, invalid credentials, and authenticated profile access were exercised locally.
 
-**Next:** Decide the registration request fields, validation rules, and response fields before adding a controller. The response must not expose `passwordHash`; duplicate email should map to a conflict response rather than leaking database details.
+**Why:** Users need secure accounts and bearer-token authentication before using protected donor and request features.
 
-**Why:** A DTO defines the public HTTP contract and keeps internal persistence fields such as `passwordHash` out of API responses.
+### 30. Added donor profiles and donor search
+
+**What happened:** Added the donor profile entity and V2 migration, profile creation and updates, last-donation-date updates, availability, and paginated search by blood type and location. The profile and search endpoints were exercised against PostgreSQL.
+
+**Why:** Donor information is separate from account credentials and can be searched by a person coordinating a donation.
+
+### 31. Added blood requests and their lifecycle
+
+**What happened:** Added the V3 blood request migration, request creation and personal history, paginated search for open requests, and owner-only cancellation and fulfillment. The create, list, search, cancel, and fulfill flows were exercised locally. Recent commits include `3f12a14`, `959f338`, `c86737c`, and `b4e9052`.
+
+**Why:** Requesters need to publish a need, find potential donors, and close the request when it is no longer open.
+
+### 32. Added donor offers on blood requests
+
+**What happened:** Added the V4 offers migration and offer API. Available donors with compatible ABO/Rh blood types can offer to an open request; only the request owner can view the responding donors and their contact details. The implementation passed `.\mvnw.cmd clean compile` and was committed locally as `fee3579` (`Add donor offers for blood requests`).
+
+**Why:** Offers connect donor search and blood requests into a direct coordination flow.
 
 ## Current project state
 
-- STS project location is `D:\Projects\bloodflow`.
-- The app starts locally on port 8081 and connects to database `bloodflow`.
-- Flyway version 1 is applied; `users` and `flyway_schema_history` were verified in PostgreSQL.
-- The actual database password is held in the local STS launch configuration and must not be committed.
-- Latest Git checkpoint: commit `ebde34e` (`Record identity service milestone`) is pushed to `origin/main`.
-- The crypto dependency, `IdentityConfiguration`, encoder injection, and registration service method are pending, uncommitted changes.
-- Local `main` tracks `origin/main`.
+- Project location: `D:\Projects\bloodflow`.
+- Stack: Java 21, Spring Boot 4.1.2, PostgreSQL, Spring Data JPA, Flyway, and JWT bearer authentication.
+- Local API port: `8081`; database: `bloodflow`.
+- Migrations V1 through V4 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 still needs to be applied by restarting the app and confirming Flyway startup.
+- Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
+- The donor-offer change is committed locally. Runtime verification still needs a second account with an available, compatible donor profile.
+- Next: start the app to apply V4, verify an offer can be submitted and viewed by its request owner, then publish the local commits.
