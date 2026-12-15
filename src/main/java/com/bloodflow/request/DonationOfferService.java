@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.bloodflow.donor.BloodType;
+import com.bloodflow.donor.BloodTypeCompatibility;
 import com.bloodflow.donor.DonorProfile;
 import com.bloodflow.donor.DonorProfileRepository;
 import com.bloodflow.identity.User;
@@ -55,7 +55,8 @@ public class DonationOfferService {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "You cannot offer to your own request");
         }
-        if (!isCompatible(profile.getBloodType(), request.getBloodType())) {
+        if (!BloodTypeCompatibility.canDonate(
+                profile.getBloodType(), request.getBloodType())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Your blood type is not compatible with this request");
@@ -137,15 +138,4 @@ public class DonationOfferService {
                 offer.getCreatedAt());
     }
 
-    private boolean isCompatible(BloodType donor, BloodType recipient) {
-        String donorAbo = donor.name().split("_")[0];
-        String recipientAbo = recipient.name().split("_")[0];
-        boolean aboCompatible = donorAbo.equals("O")
-                || donorAbo.equals(recipientAbo)
-                || (donorAbo.equals("A") && recipientAbo.equals("AB"))
-                || (donorAbo.equals("B") && recipientAbo.equals("AB"));
-        boolean rhCompatible = donor.name().endsWith("NEGATIVE")
-                || recipient.name().endsWith("POSITIVE");
-        return aboCompatible && rhCompatible;
-    }
 }

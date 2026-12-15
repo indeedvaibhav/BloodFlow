@@ -76,8 +76,8 @@ public class DonorProfileService {
 
     public Page<DonorProfile> search(DonorSearchRequest request,Pageable pageable) {
         return donorProfileRepository
-                .findByBloodTypeAndCityIgnoreCaseAndStateIgnoreCaseAndAvailableTrue(
-                        request.bloodType(),
+                .findByBloodTypeInAndCityIgnoreCaseAndStateIgnoreCaseAndAvailableTrue(
+                        BloodTypeCompatibility.compatibleDonorTypes(request.bloodType()),
                         request.city(),
                         request.state(),
                         pageable

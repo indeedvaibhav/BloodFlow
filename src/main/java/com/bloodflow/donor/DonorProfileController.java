@@ -56,8 +56,8 @@ public class DonorProfileController {
             @RequestParam(defaultValue = "20") int size) {
 
         PageRequest pageable = PageRequest.of(
-                page,
-                Math.min(size, 100),
+                Math.max(page, 0),
+                Math.min(Math.max(size, 1), 100),
                 Sort.by("city").ascending()
         );
 
