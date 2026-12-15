@@ -8,6 +8,8 @@ import com.bloodflow.donor.BloodType;
 public record MyDonationOfferResponse(
         Long offerId,
         Long requestId,
+        String requesterName,
+        String requesterPhone,
         BloodType bloodType,
         int unitsNeeded,
         String hospitalName,

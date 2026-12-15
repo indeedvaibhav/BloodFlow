@@ -237,12 +237,20 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** The requester can select one donor and prevent new offers from competing with an active match.
 
+### 37. Shared requester contact details only with the selected donor
+
+**What happened:** Donor offer history now includes the requester's name and phone only for an accepted offer. Pending, declined, and cancelled offers do not expose requester contact information.
+
+**Why:** The selected donor needs a direct way to coordinate, while unselected donors should not receive the requester's personal contact details.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
 - Stack: Java 21, Spring Boot 4.1.2, PostgreSQL, Spring Data JPA, Flyway, and JWT bearer authentication.
 - Local API port: `8081`; database: `bloodflow`.
-- Migrations V1 through V5 are in `src/main/resources/db/migration`. V3 was verified applied locally. V4 and V5 still need to be applied by restarting the app and confirming Flyway startup.
+- Migrations V1 through V5 are in `src/main/resources/db/migration`. The local authenticated donor-offer history endpoint successfully queried the offers/status schema after V5 was added.
 - Database credentials and `BLOODFLOW_JWT_SECRET` belong in local run configuration and must not be committed.
-- The offer flow and donor history are committed locally. Compatible donor search, pagination hardening, consistent HTTP error mapping, and offer selection are in the current uncommitted work. Runtime verification still needs a second account with an available, compatible donor profile.
-- Next: start the app to apply V4, verify an offer can be submitted and viewed by its request owner, then publish the local commits.
+- The donor offer flow, compatible donor search, pagination hardening, error mapping, matching lifecycle, documentation, and offer history are committed and pushed to `origin/main`.
+- Requester contact visibility for accepted offers is the current change and needs compile verification and publication.
+- Runtime verification of a donor offering and requester accepting still needs two accounts, with the donor having an available, compatible profile.
+- Next: compile and publish the contact visibility change; then exercise offer submission and acceptance with two local accounts.

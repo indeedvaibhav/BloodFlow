@@ -144,9 +144,13 @@ public class DonationOfferService {
                 .stream()
                 .map(offer -> {
                     BloodRequest request = offer.getBloodRequest();
+                    User requester = request.getRequester();
+                    boolean accepted = offer.getStatus() == DonationOfferStatus.ACCEPTED;
                     return new MyDonationOfferResponse(
                             offer.getId(),
                             request.getId(),
+                            accepted ? requester.getName() : null,
+                            accepted ? requester.getPhone() : null,
                             request.getBloodType(),
                             request.getUnitsNeeded(),
                             request.getHospitalName(),
