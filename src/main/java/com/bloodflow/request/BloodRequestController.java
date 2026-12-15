@@ -13,6 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bloodflow.donor.BloodType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 @RequestMapping("/api/v1/requests")
 public class BloodRequestController {
@@ -40,5 +46,25 @@ public class BloodRequestController {
                 .stream()
                 .map(BloodRequestResponse::from)
                 .toList();
+    }
+
+    @GetMapping("/search")
+    public Page<BloodRequestResponse> searchOpen(
+            @RequestParam BloodType bloodType,
+            @RequestParam String city,
+            @RequestParam String state,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        var pageable = PageRequest.of(
+                Math.max(page, 0),
+                safeSize,
+                Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+
+        return bloodRequestService.searchOpen(
+                bloodType, city, state, pageable
+        );
     }
 }

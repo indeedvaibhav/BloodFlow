@@ -9,6 +9,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.bloodflow.identity.User;
 import com.bloodflow.identity.UserService;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import com.bloodflow.donor.BloodType;
 @Service
 public class BloodRequestService {
 
@@ -53,5 +56,21 @@ public class BloodRequestService {
 
         return bloodRequestRepository
                 .findByRequesterIdOrderByCreatedAtDesc(requester.getId());
+    }
+    public Page<BloodRequestResponse> searchOpen(
+            BloodType bloodType,
+            String city,
+            String state,
+            Pageable pageable) {
+
+        return bloodRequestRepository
+                .findByStatusAndBloodTypeAndCityIgnoreCaseAndStateIgnoreCase(
+                        BloodRequestStatus.OPEN,
+                        bloodType,
+                        city,
+                        state,
+                        pageable
+                )
+                .map(BloodRequestResponse::from);
     }
 }
