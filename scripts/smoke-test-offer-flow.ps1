@@ -36,9 +36,10 @@ function Login([string] $Email, [string] $Password) {
 }
 
 function Invoke-PatchJson([string] $Uri, [string] $Token) {
-    $message = New-Object System.Net.Http.HttpRequestMessage(
-        [System.Net.Http.HttpMethod]::Patch,
-        $Uri
+    $patchMethod = [System.Net.Http.HttpMethod]::new("PATCH")
+    $message = [System.Net.Http.HttpRequestMessage]::new(
+        $patchMethod,
+        [Uri] $Uri
     )
     $message.Headers.Authorization =
         New-Object System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", $Token)
