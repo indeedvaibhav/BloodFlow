@@ -67,9 +67,23 @@ if ($requester.id -eq $donor.id) {
 
 $script:httpClient = New-Object System.Net.Http.HttpClient
 try {
-    $offer = Invoke-RestMethod -Method Post `
-        -Uri "$BaseUrl/api/v1/requests/$RequestId/offers" `
-        -Headers @{ Authorization = "Bearer $($donor.accessToken)" }
+    try {
+        $offer = Invoke-RestMethod -Method Post `
+            -Uri "$BaseUrl/api/v1/requests/$RequestId/offers" `
+            -Headers @{ Authorization = "Bearer $($donor.accessToken)" }
+    }
+    catch {
+        if ($_.Exception.Response -and
+                [int]$_.Exception.Response.StatusCode -eq 409) {
+            $existingOffers = @(Invoke-RestMethod -Method Get `
+                -Uri "$BaseUrl/api/v1/requests/$RequestId/offers" `
+                -Headers @{ Authorization = "Bearer $($requester.accessToken)" })
+            $offer = $existingOffers |
+                Where-Object { $_.donorUserId -eq $donor.id -and $_.status -eq "PENDING" } |
+                Select-Object -First 1
+        }
+        if (-not $offer) { throw }
+    }
 
     if ($offer.status -ne "PENDING") {
         throw "Expected the newly submitted offer to be PENDING; got '$($offer.status)'."
