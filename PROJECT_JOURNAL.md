@@ -279,6 +279,12 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 
 **Why:** A developer's local database credentials should not be required just to run the default unit test suite.
 
+### 44. Standardized bearer authentication errors
+
+**What happened:** Added a Spring Security entry point and access-denied handler that return the API's JSON error shape for unauthorized and forbidden requests. Added unit coverage for both responses and confirmed sensitive exception text is not returned. The full suite passes with one DB-dependent test skipped, and all 44 main Java sources compile.
+
+**Why:** Security rejects requests before MVC exception advice runs, so those failures also need explicit JSON handling for a consistent API response.
+
 ## Current project state
 
 - Project location: `D:\Projects\bloodflow`.
