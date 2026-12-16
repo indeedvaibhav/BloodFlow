@@ -202,11 +202,13 @@ public class DonationOfferService {
             DonationOffer offer,
             DonorProfile profile) {
         User donor = offer.getDonor();
+        boolean accepted = offer.getStatus() == DonationOfferStatus.ACCEPTED;
+
         return new DonationOfferResponse(
                 offer.getId(),
-                donor.getId(),
-                donor.getName(),
-                donor.getPhone(),
+                accepted ? donor.getId() : null,
+                accepted ? donor.getName() : null,
+                accepted ? donor.getPhone() : null,
                 profile.getBloodType(),
                 profile.getCity(),
                 profile.getState(),
