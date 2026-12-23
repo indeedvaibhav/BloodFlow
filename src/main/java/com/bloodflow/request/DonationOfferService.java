@@ -225,6 +225,7 @@ public class DonationOfferService {
                 request.getId(),
                 accepted ? requester.getName() : null,
                 accepted ? requester.getPhone() : null,
+                accepted ? requester.getEmail() : null,
                 request.getBloodType(),
                 request.getUnitsNeeded(),
                 request.getHospitalName(),

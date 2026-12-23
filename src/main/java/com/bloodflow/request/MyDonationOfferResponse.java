@@ -10,6 +10,7 @@ public record MyDonationOfferResponse(
         Long requestId,
         String requesterName,
         String requesterPhone,
+        String requesterEmail,
         BloodType bloodType,
         int unitsNeeded,
         String hospitalName,

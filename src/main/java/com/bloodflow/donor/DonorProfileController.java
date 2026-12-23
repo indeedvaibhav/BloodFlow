@@ -27,6 +27,22 @@ public class DonorProfileController {
         this.donorProfileService = donorProfileService;
     }
 
+    @GetMapping("/profile")
+    public DonorProfileResponse getMyProfile(@AuthenticationPrincipal Jwt jwt) {
+        DonorProfile profile = donorProfileService.findByUserEmail(jwt.getSubject());
+
+        return new DonorProfileResponse(
+                profile.getId(),
+                profile.getBloodType(),
+                profile.getCity(),
+                profile.getState(),
+                profile.getLastDonationDate(),
+                profile.isAvailable(),
+                profile.getCreatedAt(),
+                profile.getUpdatedAt()
+        );
+    }
+
     @PostMapping("/profile")
     @ResponseStatus(HttpStatus.CREATED)
     public DonorProfileResponse createProfile(

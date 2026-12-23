@@ -114,7 +114,12 @@ header,
   inset: 8% auto 8% -12%;
   width: min(75vw, 920px);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 244, 235, 0.9) 0%, rgba(255, 250, 246, 0.68) 46%, transparent 72%);
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 244, 235, 0.9) 0%,
+    rgba(255, 250, 246, 0.68) 46%,
+    transparent 72%
+  );
   content: "";
   pointer-events: none;
 }
@@ -324,6 +329,7 @@ header,
   100% {
     transform: scale(1);
   }
+
   50% {
     transform: scale(1.07);
   }
@@ -600,5 +606,142 @@ header,
 
   .bf-figure-label {
     display: none;
+  }
+}
+
+/* BloodFlow's dark oxblood landing palette */
+.bloodflow-app {
+  background: #10090b !important;
+  color: #f7eee6 !important;
+}
+
+.bf-nav {
+  background: rgba(16, 9, 11, 0.82);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.bf-nav a,
+.bf-nav button {
+  color: #f7eee6;
+}
+
+.bf-account-menu,
+.bf-account-menu button {
+  color: #211416 !important;
+}
+
+.bf-account-menu button:hover {
+  background: #f7eee6 !important;
+  color: #762326 !important;
+}
+
+.bf-hero::before {
+  background: radial-gradient(
+    ellipse,
+    rgba(111, 13, 25, 0.42),
+    rgba(16, 9, 11, 0.08) 58%,
+    transparent 76%
+  );
+}
+
+.bf-title {
+  color: #f6eee7;
+}
+
+.hero-title-accent {
+  color: #e53942;
+  text-shadow: 0 10px 54px rgba(229, 57, 66, 0.2);
+}
+
+.bf-hero .text-\[\#762326\] {
+  color: #ff8c78;
+}
+
+.bf-hero .text-\[\#716c66\] {
+  color: #d0bbb3;
+}
+
+.bf-action-bar {
+  border-color: rgba(255, 238, 228, 0.16);
+  background: rgba(5, 3, 4, 0.48);
+}
+
+.bf-action-link {
+  color: #f7eee6;
+  border-color: rgba(255, 238, 228, 0.15);
+}
+
+.bf-action-primary {
+  background: #a61f2a;
+}
+
+.flow-background {
+  opacity: 0.86;
+}
+
+.flow-choice {
+  color: #f7eee6;
+  border-color: rgba(255, 235, 225, 0.13);
+  background: rgba(32, 17, 20, 0.82);
+}
+
+.flow-choice-copy {
+  color: #c9b4ac;
+}
+
+.flow-choice-number,
+.flow-choice-icon,
+.flow-choice-arrow {
+  color: #ff8c78;
+}
+
+.flow-choice:hover {
+  background: rgba(54, 20, 25, 0.92);
+}
+
+.bf-community {
+  border-color: rgba(255, 235, 225, 0.14);
+}
+
+.bf-community > a {
+  color: #ff9a87;
+  border-color: rgba(255, 154, 135, 0.45);
+}
+
+.flow-footer {
+  border-color: rgba(255, 235, 225, 0.14);
+  color: #c9b4ac;
+}
+
+.flow-footer .text-\[\#171717\] {
+  color: #f7eee6;
+}
+
+.bf-mobile-menu {
+  background-color: #fffdfa !important;
+  color: #211416 !important;
+}
+
+.bf-mobile-menu a,
+.bf-mobile-menu button {
+  color: #211416 !important;
+}
+
+.bf-mobile-menu a:hover,
+.bf-mobile-menu button:hover {
+  color: #762326 !important;
+  background-color: #f7eee6 !important;
+}
+
+@media (max-width: 767px) {
+  .bf-action-primary,
+  .bf-action-link {
+    background: rgba(32, 17, 20, 0.92);
+    border-color: rgba(255, 235, 225, 0.16);
+    color: #f7eee6;
+  }
+
+  .bf-action-primary {
+    background: #a61f2a;
   }
 }

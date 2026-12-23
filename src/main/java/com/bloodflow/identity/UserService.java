@@ -41,6 +41,20 @@ public class UserService {
 	    return user;
 	}
 
+	public User updateProfile(String email, String name, String phone) {
+		User user = findByEmail(email)
+				.orElseThrow(() -> new InvalidCredentialsException("User no longer exists"));
+		String trimmedName = name.trim();
+		String trimmedPhone = (phone == null || phone.isBlank()) ? null : phone.trim();
+		user.updateProfile(trimmedName, trimmedPhone);
+		return userRepository.save(user);
+	}
+
+	public void updatePassword(User user, String rawPassword) {
+		user.updatePasswordHash(passwordEncoder.encode(rawPassword));
+		userRepository.save(user);
+	}
+
 	private String normalizeEmail(String email) {
 		return email.trim().toLowerCase(Locale.ROOT);
 	}

@@ -88,6 +88,15 @@ public class User {
 
 	}
 
+	public void updateProfile(String name, String phone) {
+		this.name = name;
+		this.phone = phone;
+	}
+
+	public void updatePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 	public Instant getUpdatedAt() {
 		return updatedAt;
 	}

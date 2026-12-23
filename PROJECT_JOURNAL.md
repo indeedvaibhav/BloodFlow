@@ -309,3 +309,98 @@ A step-by-step record of how BloodFlow is being built, the decisions made, and w
 - The focused compatibility regression test passed, and malformed-input JSON handling and email normalization were verified against the local API.
 - V4/V5 offer queries work against the local app, confirming the offer table and status column are available.
 - The complete two-account offer flow can be verified with the new script using a disposable open request, separate accounts, and an available compatible donor profile.
+
+## Frontend development and redesign
+
+The following entries bring the journal forward from the backend milestones. They summarize work across the Codex and Antigravity sessions. Historical checks are identified as reported when they were not rerun for this journal update.
+
+### 47. Built the initial React frontend
+
+**What happened:** Added the React, TypeScript and Vite frontend under `frontend/`. Connected login and donor registration, donor search, blood request creation, open request browsing, donation offers, request management and donor profile editing to the Spring Boot API. The frontend runs on port 5173 and proxies `/api` to port 8081.
+
+**Why:** The API needs a usable interface for both requesters and donors. The same account can request blood and optionally create a donor profile.
+
+### 48. Investigated navigation and dialog problems
+
+**What happened:** Investigated unresponsive login and donor signup controls in the desktop account dropdown and responsive navigation. Updated menu styling and dialog stacking, tried native buttons, and reviewed the full-screen intro overlay. Browser verification of the original dialog fix was inconclusive. The old dialog flow was subsequently removed from the page in preparation for the redesign.
+
+**Why:** The interface needed reliable navigation and visible account forms. The earlier build passing did not establish that the clicks worked.
+
+### 49. Added the cinematic intro and blood cell motion
+
+**What happened:** Added `frontend/public/bloodflow-intro.mp4` and the landing intro component with skip, sound and transition controls. Explored a Three.js / React Three Fiber blood cell animation with two flowing strands. A negative remainder in the reverse lane caused recurring `CatmullRomCurve3` errors; the animation's curve position was changed to wrap into the valid range. The intro was adjusted so its visual layer would not intercept navigation clicks.
+
+**Why:** The intro and animated blood cells establish BloodFlow's visual identity. The animation must remain decorative and keep controls usable.
+
+### 50. Designed the replacement frontend in Stitch
+
+**What happened:** Created and reviewed two Stitch exports, `stitch_bloodflow_donor_network.zip` and `stitch_bloodflow_donor_remaining.zip`. References cover the landing page, authentication, requester workspace, donor overview, request creation, donor search, request browsing, offer management and profile settings. The new design uses a dark oxblood landing page, a burgundy sidebar and warm light dashboard surfaces.
+
+**Why:** The existing frontend needed a consistent design and clearer navigation. The exports are visual references; preview controls and fictional data should not become production features.
+
+### 51. Rebuilt the frontend around the Stitch designs
+
+**What happened:** Antigravity implemented a routed application with public landing and authentication pages, requester and donor workspaces, request review and publishing, donor search, offer acceptance and withdrawal, and profile settings. Added shared layouts, status badges, confirmation dialogs, API modules and design styles. The intro remains part of the landing experience.
+
+**Why:** Shared navigation and feature modules make the full workflow easier to maintain and reduce dependence on overlapping dialogs. The redesigned frontend is present in the working tree alongside some legacy components.
+
+### 52. Refined the new RBC background and intro behavior
+
+**What happened:** Requested a new realistic biconcave red blood cell scene with two intertwined strands, cinematic lighting, motion controls, reduced-motion support and a static fallback. The current frontend includes `rbc-helix-canvas.tsx` and `rbc-helix-scene.tsx`. The intro is intended to replay on each landing-page refresh and remain skipped during internal navigation. External model links were considered as visual references; license and download access must be checked before using any third-party mesh.
+
+**Why:** Preserve the animated brand identity while keeping the redesigned UI readable and clickable.
+
+### 53. Completed additional account and offer features
+
+**What happened:** The latest Antigravity report describes authenticated name and phone updates through `PUT /api/v1/identity/me`, read-only email, password reset request and submission endpoints, and a new V7 migration for hashed, expiring, single-use reset tokens. The accepted donor offer response now includes requester email when authorized. The profile, password reset and accepted-offer screens were updated. Added `PasswordResetServiceTest` and `UserProfileUpdateTest`.
+
+**Why:** Account editing and recovery need real API behavior. Contact details must be released only to the appropriate participants after acceptance.
+
+### 54. Recorded verification and remaining blockers
+
+**Reported results:** Antigravity reported `npm run build` passed with 2,273 modules transformed in 15.60 seconds. It reported `mvnw.cmd test` succeeded with 12 tests, 0 failures, 0 errors and 1 database-dependent test skipped. Public pages and authentication UI were checked at 1440, 1280, 768 and 390 pixel widths. The report verified intro replay on refresh, skip, motion controls and no recurring WebGL errors.
+
+**Still pending:** The report could not start Spring Boot in that shell because `BLOODFLOW_DB_PASSWORD` and `BLOODFLOW_JWT_SECRET` were missing. V7 has not been confirmed applied to the local database. Live requester and donor signup, request publishing, offer acceptance and contact disclosure, profile persistence, donor search pagination, session expiry, password reset delivery and authenticated mobile navigation still need verification against PostgreSQL. Outbound reset email is not configured. Firebase is not active and `firebase.ts` is a placeholder. Spring Boot HS256 JWT remains the active authentication approach.
+
+**Next:** Start the backend with the existing local database credentials and a valid signing key, confirm Flyway migrations, then exercise both accounts through the complete live flow. Configure a mail provider or local mail catcher to verify reset delivery. Review unused legacy components before removal. Preserve uncommitted work and do not commit without the owner's request.
+
+## Journal maintenance
+
+### 55. Live full-stack API verification reported successful
+
+**Reported results:** Antigravity found Spring Boot running on port 8081 and confirmed the Vite proxy returned `{"status":"UP","service":"bloodflow"}`. The live API suite reportedly passed against PostgreSQL, including the V7 reset-token table, account updates, donor profile retrieval, pagination, contact privacy before and after acceptance, requester email disclosure to the accepted donor, and HTTP 401, 403 and 409 responses.
+
+**Verification in progress:** Browser testing was running through requester signup, request creation, profile editing, donor signup, offering and acceptance. The planned browser checks include contact disclosure and navigation drawers at 390px and 768px. No final browser result was provided in this update.
+
+**Next:** Record the actual browser results when available. Confirm email delivery separately, since the earlier report said no SMTP provider was configured. Firebase remains unconfigured unless a later change establishes otherwise. No credentials are recorded here.
+
+Append a dated or numbered entry after each meaningful change. Record what changed, why, commands and outcomes, what was verified, and any remaining blockers. Keep credentials, tokens and personal contact details out of the journal.
+
+
+### 47. Frontend redesign, 3D RBC hero, intro replay, and full-stack verification
+
+**What changed:**
+- Rebuilt the frontend in React, TypeScript, and Vite using the Stitch design exports (`landing`, `auth`, `requester-overview`, `donor-overview`, `create-request`, `my-requests`, `browse-requests`, `find-donors`, `my-offers`, `profile-settings`) with `react-router-dom`, shared burgundy sidebar shell, mobile slide-over drawer, and centralized typed API client (`frontend/src/lib/api/`).
+- Added a lazy-loaded procedural 3D red blood cell double-helix hero background (`rbc-helix-canvas.tsx`, `rbc-helix-scene.tsx`) using the Evans & Fung (1972) biconcave erythrocyte profile, `InstancedMesh`, safe curve wrapping, `Pause motion / Play motion` toggle, `prefers-reduced-motion`, and static SVG fallback.
+- Updated `landing-intro.tsx` to preserve `bloodflow-intro.mp4` and replay muted from `0s` on every full page refresh without `sessionStorage`, while avoiding auto-replay during SPA navigation.
+- Backend additions:
+  - `GET /api/v1/donors/profile` in `DonorProfileController`.
+  - `PUT /api/v1/identity/me` in `IdentityController` (`UpdateProfileRequest`, `UserService.updateProfile`) for editing `name` and `phone` from the JWT subject (`email` kept read-only).
+  - Password reset backend (`V7__create_password_reset_tokens.sql`, `PasswordResetToken`, `PasswordResetTokenRepository`, `PasswordResetService`, `POST /api/v1/identity/forgot-password`, `POST /api/v1/identity/reset-password`) with SHA-256-hashed, single-use, 30-minute tokens and generic responses. No SMTP delivery is configured yet.
+  - Extended `MyDonationOfferResponse` with `requesterEmail`, populated only when `offerStatus == ACCEPTED`.
+- Added unit tests `PasswordResetServiceTest` and `UserProfileUpdateTest`.
+
+**Why:** To deliver the redesigned, responsive BloodFlow frontend connected to the real Spring Boot + PostgreSQL backend with complete privacy enforcement and safe identity/offer flows.
+
+**Verification performed:**
+- Frontend build: `npm run build` in `frontend/` passed (`tsc -b && vite build`, 0 errors, built in 15.60s).
+- Backend tests: `.\mvnw.cmd test` passed (`Tests run: 12, Failures: 0, Errors: 0, Skipped: 1`; DB context test skipped when `BLOODFLOW_DB_PASSWORD` was unset in that shell).
+- Live full-stack API verification through Vite proxy (`http://localhost:5173/api/v1` -> `http://localhost:8081` -> PostgreSQL): passed status, register/login, `PUT /identity/me`, `GET /donors/profile` (404/200), request create/mine/fulfill, donor profile update/last-donation, donor search pagination & privacy, duplicate offer 409, forbidden offer list 403, privacy before acceptance, offer accept & contact/email unlock, declined offer privacy, Flyway V7 `forgot-password` / invalid token 400, and invalid JWT 401.
+- Browser checks at `1440x900`, `1280x800`, `768x1024`, and `390x844`: verified landing page, 3x refresh intro replay, 3D RBC canvas, Pause/Play toggle, `/auth` tabs, Forgot/Reset password forms, and zero console errors / zero horizontal overflow.
+
+**Remaining work / limitations:**
+- Outbound email (SMTP) is not configured for password reset delivery.
+- Email address changes remain read-only until email verification is implemented.
+- Firebase Authentication is not configured (`frontend/src/lib/firebase.ts` is a documented placeholder; HS256 JWT is active).
+- Legacy unused dialog files remain untouched to preserve prior uncommitted changes.
+- No Git commit was made.

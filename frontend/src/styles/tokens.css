@@ -1,0 +1,84 @@
+/* BloodFlow Design System Tokens */
+:root {
+  /* Brand palette */
+  --bf-dark-bg: #10090b;
+  --bf-dark-surface: #190c10;
+  --bf-burgundy: #240d13;
+  --bf-burgundy-elevated: #31181f;
+  --bf-burgundy-border: #44292f;
+  --bf-oxblood: #762326;
+  --bf-primary: #a61f2a;
+  --bf-primary-hover: #891822;
+  --bf-accent: #e53942;
+  --bf-ivory: #f7eee6;
+  --bf-muted-dark: #c9b4ac;
+
+  /* Authenticated warm light palette */
+  --bf-app-bg: #fff8f8;
+  --bf-card-bg: #ffffff;
+  --bf-surface-tint: #fff0f2;
+  --bf-surface-soft: #faeaed;
+  --bf-border: #ead2d1;
+  --bf-border-strong: #d9b6b5;
+  --bf-ink: #22191c;
+  --bf-ink-muted: #594140;
+  --bf-ink-subtle: #7e6665;
+
+  /* Semantic */
+  --bf-success: #258466;
+  --bf-success-text: #005c43;
+  --bf-success-bg: #d9f5e9;
+  --bf-success-border: #9cd9c1;
+
+  --bf-warning-text: #8a4b00;
+  --bf-warning-bg: #ffeed9;
+  --bf-warning-border: #f4caa0;
+
+  --bf-danger-text: #93000a;
+  --bf-danger-bg: #ffdad6;
+  --bf-danger-border: #f2b8b3;
+
+  --bf-neutral-bg: #f4eaec;
+  --bf-neutral-text: #594140;
+
+  /* Radii & Shadows */
+  --bf-radius-sm: 6px;
+  --bf-radius-md: 10px;
+  --bf-radius-lg: 14px;
+  --bf-radius-xl: 20px;
+  --bf-shadow-card: 0 1px 2px rgba(34, 25, 28, 0.04);
+  --bf-shadow-dialog: 0 24px 64px rgba(16, 9, 11, 0.28);
+  --bf-focus-ring: 0 0 0 2px #fff8f8, 0 0 0 4px #a61f2a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-motion-drift {
+    animation: none !important;
+  }
+}
+
+@keyframes bf-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(8px, -10px, 0);
+  }
+}
+
+@keyframes bf-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-10px, 8px, 0);
+  }
+}
+
+.bf-drift-a {
+  animation: bf-drift-a 16s ease-in-out infinite;
+}
+
+.bf-drift-b {
+  animation: bf-drift-b 20s ease-in-out infinite;
+}

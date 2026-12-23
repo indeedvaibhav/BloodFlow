@@ -75,6 +75,8 @@ public class SecurityConfiguration {
                         .requestMatchers(
                                 "/api/v1/identity/register",
                                 "/api/v1/identity/login",
+                                "/api/v1/identity/forgot-password",
+                                "/api/v1/identity/reset-password",
                                 "/api/v1/status"
                         ).permitAll()
                         .anyRequest().authenticated())

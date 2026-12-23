@@ -69,7 +69,7 @@ export function LoginDialog({
     <div
       ref={dialogRef}
       role="presentation"
-      className="fixed inset-0 z-[60] grid place-items-center bg-black/40 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[200] grid place-items-center bg-black/50 p-4 backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !loading) onClose()
       }}

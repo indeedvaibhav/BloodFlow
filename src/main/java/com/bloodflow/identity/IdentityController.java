@@ -10,15 +10,22 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 @RestController
 @RequestMapping("/api/v1/identity")
 public class IdentityController {
 
     private final UserService userService;
     private final TokenService tokenService;
-    public IdentityController(UserService userService, TokenService tokenService) {
+    private final PasswordResetService passwordResetService;
+
+    public IdentityController(
+            UserService userService,
+            TokenService tokenService,
+            PasswordResetService passwordResetService) {
         this.userService = userService;
         this.tokenService = tokenService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
@@ -69,6 +76,41 @@ public class IdentityController {
         user.getEmail(),
         user.getPhone(),
         user.getCreatedAt()
+        );
+    }
+
+    @PutMapping("/me")
+    public RegisterResponse updateMe(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        var user = userService.updateProfile(
+                jwt.getSubject(),
+                request.name(),
+                request.phone()
+        );
+
+        return new RegisterResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getCreatedAt()
+        );
+    }
+
+    @PostMapping("/forgot-password")
+    public MessageResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request.email());
+        return new MessageResponse(
+                "If an account exists for that email, a password reset link would be sent once email delivery is configured."
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public MessageResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
+        return new MessageResponse(
+                "Your password has been updated. You can now log in with your new password."
         );
     }
 }
