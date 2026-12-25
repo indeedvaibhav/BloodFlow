@@ -404,3 +404,18 @@ Append a dated or numbered entry after each meaningful change. Record what chang
 - Firebase Authentication is not configured (`frontend/src/lib/firebase.ts` is a documented placeholder; HS256 JWT is active).
 - Legacy unused dialog files remain untouched to preserve prior uncommitted changes.
 - No Git commit was made.
+
+
+### 48. Legacy frontend cleanup, README update, and Vercel SPA prep
+
+**What changed:**
+- Removed 10 unused legacy frontend files (`App.css`, `login-dialog.tsx`, `donor-signup-dialog.tsx`, `requester-signup-dialog.tsx`, `hero-pulse.tsx`, `blood-request-dialog.tsx`, `my-offers-dialog.tsx`, `my-requests-dialog.tsx`, `open-requests-dialog.tsx`, `profile-dialog.tsx`).
+- Added `frontend/vercel.json` with SPA rewrite rule (`/(.*)` -> `/index.html`).
+- Updated `frontend/src/lib/api/client.ts` to read `VITE_API_BASE_URL` (defaulting to `/api/v1` for local Vite dev proxy).
+- Updated `README.md` with new identity endpoints, V7 migration note, frontend run/build instructions, and Vercel deployment instructions.
+
+**Why:** To finish the remaining cleanup and make the frontend immediately deployable to Vercel.
+
+**Remaining work / blockers:**
+- Vercel CLI `50.1.3` is installed, but not authenticated (`vercel whoami` returned `No existing credentials found`). The user needs to run `vercel login` (and `vercel --prod` from `frontend/`).
+- Vercel hosts only the frontend SPA; the Spring Boot backend and PostgreSQL database need a separate host and `VITE_API_BASE_URL` set in Vercel.

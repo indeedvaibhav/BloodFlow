@@ -46,6 +46,9 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | POST | `/api/v1/identity/register` | Create an account |
 | POST | `/api/v1/identity/login` | Log in and receive an access token |
 | GET | `/api/v1/identity/me` | Get the authenticated account |
+| PUT | `/api/v1/identity/me` | Update the authenticated account's name and phone |
+| POST | `/api/v1/identity/forgot-password` | Request a password reset token (generic response) |
+| POST | `/api/v1/identity/reset-password` | Reset password with a single-use token |
 | POST | `/api/v1/donors/profile` | Create the caller's donor profile |
 | GET | `/api/v1/donors/profile` | Read the caller's donor profile |
 | PUT | `/api/v1/donors/profile` | Update the caller's donor profile |
@@ -62,7 +65,32 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | GET | `/api/v1/requests/{requestId}/offers` | Let the request owner view donor offers |
 | PATCH | `/api/v1/requests/{requestId}/offers/{offerId}/accept` | Accept one donor offer and match the request |
 
-Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V6 create users, donor profiles, blood requests, donor offers, matching statuses, and case-insensitive search indexes.
+Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V7 create users, donor profiles, blood requests, donor offers, matching statuses, case-insensitive search indexes, and password reset tokens.
+
+## Frontend
+
+The React, TypeScript, and Vite frontend lives in `frontend/`:
+
+```powershell
+cd frontend
+npm install
+npm run dev -- --port 5173
+```
+
+In development, Vite proxies `/api` requests to `http://localhost:8081`.
+
+Build for production:
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Deploy frontend on Vercel
+
+- Set the Vercel **Root Directory** to `frontend`.
+- `frontend/vercel.json` handles SPA rewrites for React Router routes (`/auth`, `/app/*`, etc.).
+- Set `VITE_API_BASE_URL` in Vercel environment variables to your deployed Spring Boot API root (e.g. `https://your-backend.example.com/api/v1`). Note that Vercel hosts only the frontend SPA; the Spring Boot backend and PostgreSQL database must be hosted separately.
 
 ## Verification
 

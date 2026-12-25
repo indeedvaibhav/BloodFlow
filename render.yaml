@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: bloodflow-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/status
+    envVars:
+      - key: BLOODFLOW_DB_URL
+        sync: false
+      - key: BLOODFLOW_DB_USERNAME
+        sync: false
+      - key: BLOODFLOW_DB_PASSWORD
+        sync: false
+      - key: BLOODFLOW_JWT_SECRET
+        sync: false
+      - key: BLOODFLOW_CORS_ORIGINS
+        value: https://bloodflow-livid.vercel.app,http://localhost:5173
+
+databases:
+  - name: bloodflow-db
+    plan: free
+    databaseName: bloodflow
+    user: bloodflow_app
