@@ -25,17 +25,33 @@ BloodFlow is a Spring Boot backend for coordinating blood donors and people who 
 - Consistent JSON error responses for validation, malformed input, authentication, conflicts, and other HTTP errors
 - JSON 401 and 403 responses for bearer authentication and authorization failures
 
+## Repository structure
+
+```text
+bloodflow/
+├── backend/    # Spring Boot API (Java 21, Maven, Flyway, PostgreSQL)
+├── frontend/   # React, TypeScript, Vite SPA (deployed on Vercel)
+├── scripts/    # Local smoke-test scripts
+├── render.yaml # Render Blueprint (uses backend/ as root directory)
+├── README.md
+├── PROJECT_JOURNAL.md
+└── AGENTS.md
+```
+
 ## Run locally
 
+### Backend (`backend/`)
+
 1. Start PostgreSQL and create the `bloodflow` database and `bloodflow_app` user.
-2. Configure the database password and `BLOODFLOW_JWT_SECRET` in the local STS run configuration. The JWT secret must be Base64 and decode to at least 32 bytes. Keep both values out of Git.
-3. From the project root, run:
+2. Configure `BLOODFLOW_DB_PASSWORD` and `BLOODFLOW_JWT_SECRET` in your local environment or STS run configuration. The JWT secret must be Base64 and decode to at least 32 bytes. Keep both values out of Git.
+3. From `backend/`, run:
 
    ```powershell
+   cd backend
    .\mvnw.cmd spring-boot:run
    ```
 
-   STS can also run `BloodflowScaffoldApplication` as a Spring Boot App. Flyway applies pending migrations during startup. The API listens on port `8081`.
+   STS can also import `backend/` and run `BloodflowScaffoldApplication` as a Spring Boot App. Flyway applies pending migrations during startup. The API listens on port `8081`.
 
 ## API overview
 
@@ -65,7 +81,7 @@ Registration and login are public. Other endpoints require `Authorization: Beare
 | GET | `/api/v1/requests/{requestId}/offers` | Let the request owner view donor offers |
 | PATCH | `/api/v1/requests/{requestId}/offers/{offerId}/accept` | Accept one donor offer and match the request |
 
-Database migrations are in `src/main/resources/db/migration`. Migrations V1 through V7 create users, donor profiles, blood requests, donor offers, matching statuses, case-insensitive search indexes, and password reset tokens.
+Database migrations are in `backend/src/main/resources/db/migration`. Migrations V1 through V7 create users, donor profiles, blood requests, donor offers, matching statuses, case-insensitive search indexes, and password reset tokens.
 
 ## Frontend
 
@@ -92,17 +108,27 @@ npm run build
 - `frontend/vercel.json` handles SPA rewrites for React Router routes (`/auth`, `/app/*`, etc.).
 - Set `VITE_API_BASE_URL` in Vercel environment variables to your deployed Spring Boot API root (e.g. `https://your-backend.example.com/api/v1`). Note that Vercel hosts only the frontend SPA; the Spring Boot backend and PostgreSQL database must be hosted separately.
 
+### Deploy backend on Render
+
+- Root Directory: `backend`
+- Runtime: `Docker`
+- Dockerfile Path: `./Dockerfile`
+- Health Check Path: `/api/v1/status`
+- Environment Variables: `BLOODFLOW_DB_URL`, `BLOODFLOW_DB_USERNAME`, `BLOODFLOW_DB_PASSWORD`, `BLOODFLOW_JWT_SECRET`, `BLOODFLOW_CORS_ORIGINS`
+
 ## Verification
 
-Run the focused blood compatibility regression test with:
+Run the focused blood compatibility regression test from `backend/`:
 
 ```powershell
+cd backend
 .\mvnw.cmd -Dtest=BloodTypeCompatibilityTest test
 ```
 
-Run the full test suite with:
+Run the full backend test suite from `backend/`:
 
 ```powershell
+cd backend
 .\mvnw.cmd test
 ```
 

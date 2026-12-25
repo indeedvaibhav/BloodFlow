@@ -419,3 +419,19 @@ Append a dated or numbered entry after each meaningful change. Record what chang
 **Remaining work / blockers:**
 - Vercel CLI `50.1.3` is installed, but not authenticated (`vercel whoami` returned `No existing credentials found`). The user needs to run `vercel login` (and `vercel --prod` from `frontend/`).
 - Vercel hosts only the frontend SPA; the Spring Boot backend and PostgreSQL database need a separate host and `VITE_API_BASE_URL` set in Vercel.
+
+
+### 49. Reorganized repository into backend/ and frontend/ directories
+
+**What changed:**
+- Moved the Spring Boot backend into `backend/` using `git mv` (`src/`, `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/`, `Dockerfile`).
+- Kept the React/Vite app in `frontend/`, and kept `scripts/`, `render.yaml`, `README.md`, `PROJECT_JOURNAL.md`, `AGENTS.md`, and `.gitignore` at the repository root.
+- Updated `render.yaml` to set `rootDir: backend` and `dockerfilePath: ./Dockerfile`.
+- Updated `.gitignore` to ignore `**/.mvn/wrapper/maven-wrapper.jar`.
+- Updated `README.md` with the new folder structure, `backend/` commands, migration path (`backend/src/main/resources/db/migration`), and Render/Vercel settings.
+
+**Why:** To cleanly separate the Spring Boot backend and React frontend in one monorepo so Render uses `backend/` and Vercel uses `frontend/` as their root directories.
+
+**Verification performed:**
+- `.\mvnw.cmd test` from `backend/`: `BUILD SUCCESS` (`Tests run: 12, Failures: 0, Errors: 0, Skipped: 1`; 51 main sources and 6 test sources compiled; DB-dependent context test skipped because `BLOODFLOW_DB_PASSWORD` is unset in this shell).
+- `npm run build` from `frontend/`: passed with 0 errors (`2273` modules transformed, built in `8.81s`).
