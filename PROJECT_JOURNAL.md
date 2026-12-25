@@ -473,3 +473,13 @@ Append a dated or numbered entry after each meaningful change. Record what chang
 **Verification performed:**
 - `npm run build` in `frontend/` passed (`tsc -b && vite build`, 0 errors, built in `9.55s`).
 - Live 3-refresh verification on deployed Vercel URL follows deployment.
+
+
+### 52. Zoomed intro video slightly to hide bottom-right KlingAI tag
+
+**What changed:**
+- Updated `.landing-intro__video` in `frontend/src/components/landing-intro.css` to `object-fit: cover; object-position: center top; transform: scale(1.18); transform-origin: center top;`.
+- Verified against the extracted frame at `t=2.5s` (`KlingAI 4.5 Preview` sits in the bottom ~8%; `scale(1.18)` from `center top` hides the bottom ~15.25% cleanly while keeping the full `4.04s` playback intact).
+
+**Verification performed:**
+- `npm run build` in `frontend/` passed (`0` errors, `12.07s`).
