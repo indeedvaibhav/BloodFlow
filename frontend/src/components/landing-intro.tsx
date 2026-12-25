@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Volume2, VolumeX } from "lucide-react"
 import "./landing-intro.css"
 
-const WATERMARK_CROP = 0.06
-
 // In-memory flag resets on every full browser refresh (Ctrl+R, F5, hard refresh)
 // so the intro plays on every refresh, while preventing unwanted auto-replay
 // during SPA navigation inside the same tab session.
 let hasPlayedIntroThisPageLoad = false
+
+// Safety timeout only for stalled/failed video loading so users cannot get trapped.
+const STALL_FALLBACK_MS = 12000
+const FINAL_FRAME_HOLD_MS = 180
+const FADE_DURATION_MS = 950
 
 type LandingIntroProps = {
   forcePlay?: boolean
@@ -22,26 +25,64 @@ function shouldAutoPlayIntro() {
 
 export function LandingIntro({ forcePlay = false, onComplete }: LandingIntroProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const [mounted, setMounted] = useState(() => forcePlay || shouldAutoPlayIntro())
   const [fading, setFading] = useState(false)
   const [muted, setMuted] = useState(true)
   const fadingRef = useRef(false)
   const completedRef = useRef(false)
+  const endHoldTimerRef = useRef<number | null>(null)
+  const stallTimerRef = useRef<number | null>(null)
+
+  const clearTimers = useCallback(() => {
+    if (endHoldTimerRef.current !== null) {
+      window.clearTimeout(endHoldTimerRef.current)
+      endHoldTimerRef.current = null
+    }
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current)
+      stallTimerRef.current = null
+    }
+  }, [])
 
   const finish = useCallback(() => {
     if (completedRef.current) return
     completedRef.current = true
+    clearTimers()
     hasPlayedIntroThisPageLoad = true
     setMounted(false)
     onComplete?.()
-  }, [onComplete])
+  }, [clearTimers, onComplete])
 
   const beginFade = useCallback(() => {
     if (fadingRef.current) return
     fadingRef.current = true
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current)
+      stallTimerRef.current = null
+    }
     setFading(true)
   }, [])
+
+  const handleVideoEnded = useCallback(() => {
+    if (fadingRef.current || endHoldTimerRef.current !== null) return
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current)
+      stallTimerRef.current = null
+    }
+    // Brief hold on the actual final frame before starting the smooth fade-out.
+    endHoldTimerRef.current = window.setTimeout(() => {
+      endHoldTimerRef.current = null
+      beginFade()
+    }, FINAL_FRAME_HOLD_MS)
+  }, [beginFade])
+
+  const resetStallTimer = useCallback(() => {
+    if (fadingRef.current || completedRef.current) return
+    if (stallTimerRef.current !== null) {
+      window.clearTimeout(stallTimerRef.current)
+    }
+    stallTimerRef.current = window.setTimeout(beginFade, STALL_FALLBACK_MS)
+  }, [beginFade])
 
   // Handle reduced motion when forcePlay is triggered directly
   useEffect(() => {
@@ -50,24 +91,28 @@ export function LandingIntro({ forcePlay = false, onComplete }: LandingIntroProp
         finish()
         return
       }
+      clearTimers()
       fadingRef.current = false
       completedRef.current = false
       setFading(false)
       setMounted(true)
     }
-  }, [forcePlay, finish])
+  }, [forcePlay, finish, clearTimers])
 
-  // Start video from 0s whenever the intro mounts (every full page refresh or replay)
+  // Start original video from 0s whenever the intro mounts
   useEffect(() => {
     if (!mounted) return
     const video = videoRef.current
     if (!video) return
     video.currentTime = 0
     video.muted = true
+    resetStallTimer()
     void video.play().catch(() => {
-      // If autoplay is blocked, let fallback/skip reveal the landing page
+      // Autoplay blocked: let stall fallback or Skip Intro reveal the landing page
     })
-  }, [mounted])
+
+    return clearTimers
+  }, [mounted, resetStallTimer, clearTimers])
 
   // Lock body scroll only while mounted & not fading; bind Escape key
   useEffect(() => {
@@ -89,54 +134,12 @@ export function LandingIntro({ forcePlay = false, onComplete }: LandingIntroProp
     }
   }, [beginFade, fading, mounted])
 
-  // Guarantee unmount after fade completes even if transitionend doesn't fire
+  // Guarantee complete unmount after CSS transition even if transitionend doesn't fire
   useEffect(() => {
     if (!mounted || !fading) return
-    const timer = window.setTimeout(finish, 1450)
+    const timer = window.setTimeout(finish, FADE_DURATION_MS + 150)
     return () => window.clearTimeout(timer)
   }, [fading, finish, mounted])
-
-  useEffect(() => {
-    if (!mounted) return
-
-    const video = videoRef.current
-    const canvas = canvasRef.current
-    const context = canvas?.getContext("2d", { alpha: false })
-    if (!video || !canvas || !context) return
-
-    let frame = 0
-    const paint = () => {
-      if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0) {
-        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-          canvas.width = video.videoWidth
-          canvas.height = video.videoHeight
-        }
-
-        const width = canvas.width
-        const height = canvas.height
-        const crop = Math.ceil(height * WATERMARK_CROP)
-        const retainedHeight = height - crop
-
-        // Remove only the lower strip that contains the watermark, then scale
-        // the remaining image vertically by a few percent to keep the frame full.
-        context.drawImage(video, 0, 0, width, retainedHeight, 0, 0, width, height)
-        if (video.duration > 0 && video.currentTime >= video.duration - 1.3) {
-          beginFade()
-        }
-      }
-
-      frame = window.requestAnimationFrame(paint)
-    }
-
-    frame = window.requestAnimationFrame(paint)
-    return () => window.cancelAnimationFrame(frame)
-  }, [beginFade, mounted])
-
-  useEffect(() => {
-    if (!mounted) return
-    const fallback = window.setTimeout(beginFade, 9000)
-    return () => window.clearTimeout(fallback)
-  }, [beginFade, mounted])
 
   useEffect(() => {
     if (videoRef.current) videoRef.current.muted = muted
@@ -154,16 +157,19 @@ export function LandingIntro({ forcePlay = false, onComplete }: LandingIntroProp
     >
       <video
         ref={videoRef}
-        className="landing-intro__source"
+        className="landing-intro__video"
         src="/bloodflow-intro.mp4"
         autoPlay
         muted={muted}
         playsInline
         preload="auto"
-        onEnded={beginFade}
+        onPlaying={resetStallTimer}
+        onTimeUpdate={resetStallTimer}
+        onWaiting={resetStallTimer}
+        onStalled={resetStallTimer}
+        onEnded={handleVideoEnded}
         onError={beginFade}
       />
-      <canvas ref={canvasRef} className="landing-intro__canvas" aria-hidden="true" />
 
       <div className="landing-intro__brand" aria-label="Bloodflow">
         <span className="landing-intro__mark" aria-hidden="true">

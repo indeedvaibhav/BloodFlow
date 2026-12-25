@@ -435,3 +435,41 @@ Append a dated or numbered entry after each meaningful change. Record what chang
 **Verification performed:**
 - `.\mvnw.cmd test` from `backend/`: `BUILD SUCCESS` (`Tests run: 12, Failures: 0, Errors: 0, Skipped: 1`; 51 main sources and 6 test sources compiled; DB-dependent context test skipped because `BLOODFLOW_DB_PASSWORD` is unset in this shell).
 - `npm run build` from `frontend/`: passed with 0 errors (`2273` modules transformed, built in `8.81s`).
+
+
+### 50. Connected Vercel to Render backend and generated LinkedIn showcase videos
+
+**What changed / performed:**
+- Verified Render backend `https://bloodflow-9w4n.onrender.com/api/v1/status` returned `{"status":"UP","service":"bloodflow"}` and CORS preflight allowed `https://bloodflow-livid.vercel.app`.
+- Added `VITE_API_BASE_URL=https://bloodflow-9w4n.onrender.com/api/v1` to Vercel production env vars and redeployed `https://bloodflow-livid.vercel.app`. Caught and removed a trailing `\r\n` introduced by PowerShell piping, re-added the clean value, redeployed, and verified the live JS bundle (`index-BslGuaf1.js`) contains the exact clean URL.
+- Recorded live full-stack flows on `https://bloodflow-livid.vercel.app` using Playwright + Chromium + `ffmpeg-static` in an isolated scratch directory (`scratch/recorder`) with dedicated fictional demo accounts (`Maya Patel (Demo)`, `Rohan Verma (Demo)`, `Ananya Rao (Demo)` in `DemoCity, DemoState`).
+- Generated output files (not committed):
+  - `showcase/bloodflow-linkedin-demo.mp4` (`1920x1080`, `30 fps`, H.264 `yuv420p`, `+faststart`, muted, `4.04 MB`, `00:01:50.27`)
+  - `showcase/bloodflow-landing-short.mp4` (`1920x1080`, `30 fps`, H.264 `yuv420p`, `+faststart`, muted, `1.24 MB`, `00:00:26.00`)
+  - `showcase/bloodflow-thumbnail.png` (`1920x1080` PNG, `0.41 MB`)
+
+**Verification performed:**
+- Verified video metadata and streams with FFmpeg and visually inspected `bloodflow-thumbnail.png` and 3 extracted frames (`12s`, `45s`, `75s`) confirming readable typography, 3D RBC rendering, caption overlays, live Render data on authenticated dashboards, and zero real credentials/personal data.
+
+**Limitations noted:**
+- The full demo recording stopped at the final logout redirect (`waitForFunction` timed out waiting for `/`), so the end of `bloodflow-linkedin-demo.mp4` finishes at Profile & settings / logout rather than holding a final landing hero shot.
+- Audio track is intentionally stripped (`-an`) for clean muted LinkedIn autoplay.
+- No Git commit was made and no generated video files were staged.
+
+
+### 51. Fixed cinematic intro video early cutoff and bottom cropping
+
+**Root causes found:**
+- `frontend/public/bloodflow-intro.mp4` is `4.04s` long (`1888x1072`, `24 fps`).
+- `LandingIntro` was calling `beginFade()` when `video.currentTime >= video.duration - 1.3`, cutting off the last ~1.3s (~32%) of the intro.
+- `LandingIntro` hid the native `<video>` and rendered through a canvas that cropped the bottom 6% (`WATERMARK_CROP = 0.06`) and stretched the remaining image vertically.
+
+**What changed:**
+- Rewrote `frontend/src/components/landing-intro.tsx` to render the native `<video>` directly without canvas cropping or early duration offsets.
+- Triggered the fade-out exclusively from the native `onEnded` event after a brief `180ms` final-frame hold (`950ms` smooth opacity transition), plus a stall/error safety timer (`12000ms` reset on `onPlaying`/`onTimeUpdate`/`onWaiting`/`onStalled`) so users cannot get trapped.
+- Updated `frontend/src/components/landing-intro.css` to style `.landing-intro__video` with `object-fit: contain; object-position: center;` on the `#39070d` backdrop so the entire original frame is shown with zero cropping.
+- Preserved muted autoplay, per-refresh replay (no `sessionStorage`), SPA non-replay flag, branding, sound toggle, Skip intro, Escape key, reduced motion, and `pointer-events: none` click-through behavior.
+
+**Verification performed:**
+- `npm run build` in `frontend/` passed (`tsc -b && vite build`, 0 errors, built in `9.55s`).
+- Live 3-refresh verification on deployed Vercel URL follows deployment.
